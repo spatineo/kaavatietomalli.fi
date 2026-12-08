@@ -4,8 +4,8 @@
  */
 import { format, parseISO } from 'date-fns';
 import { motion } from 'motion/react';
-import { ArrowRight, Award } from 'lucide-react';
-import { PostMetadata } from '../lib/blog';
+import { ArrowRight, Award, Pin } from 'lucide-react';
+import { PostMetadata, isPostPinned } from '../lib/blog';
 import { fi } from 'date-fns/locale';
 import { getCoverImageSrc, getCoverImageSrcSet } from '../lib/images';
 import { getTranslations, Language } from '../i18n';
@@ -33,6 +33,7 @@ export function Timeline({ posts, onSelectPost, onSelectTag }: TimelineProps) {
       <div className="space-y-12 md:space-y-20" role="list">
         {posts.map((post, index) => {
           const isSponsored = !!post.promotional;
+          const isPinned = isPostPinned(post);
           const partnerName = post.partner ? formatPartnerName(post.partner) : '';
           const isPlaceholder = !!post.placeholder;
 
@@ -69,6 +70,15 @@ export function Timeline({ posts, onSelectPost, onSelectTag }: TimelineProps) {
                     aria-label={`${t.post.ariaLabel}: ${post.title}`}
                   >
                     <div className="flex flex-wrap items-center gap-3 mb-4">
+                      {isPinned && (
+                        <span
+                          data-testid="pinned-badge"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-accent/15 border border-brand-accent/30 text-brand-accent text-[9px] font-extrabold uppercase tracking-widest leading-none shadow-sm shadow-brand-accent/10"
+                        >
+                          <Pin size={10} className="stroke-[2.5]" />
+                          {t.post.pinned}
+                        </span>
+                      )}
                       {isSponsored ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-400/10 border border-amber-400/25 text-amber-400 text-[9px] font-extrabold uppercase tracking-widest leading-none">
                           <Award size={10} className="stroke-[2.5]" />

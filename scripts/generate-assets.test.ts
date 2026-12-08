@@ -705,6 +705,37 @@ describe('Modular Sub-pipelines', () => {
         statSpy.mockRestore();
       }
     });
+
+    it('should correctly parse pinned metadata field', () => {
+      const mockFiles: Record<string, string> = {
+        'posts/pinned.md': '---\ntitle: "Pinned Post"\ndate: "2026-05-01"\npinned: true\n---\nContent',
+        'posts/unpinned.md': '---\ntitle: "Unpinned Post"\ndate: "2026-05-02"\n---\nContent',
+      };
+
+      const existsSpy = vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+      const readdirSpy = vi.spyOn(fs, 'readdirSync').mockReturnValue(['pinned.md', 'unpinned.md'] as any);
+      const readSpy = vi.spyOn(fs, 'readFileSync').mockImplementation((p: any) => {
+        const filename = String(p).split('/').pop() || '';
+        return mockFiles[`posts/${filename}`] || '';
+      });
+      const statSpy = vi.spyOn(fs, 'statSync').mockReturnValue({
+        isDirectory: () => false,
+      } as any);
+
+      try {
+        const posts = loadAndParsePosts('posts', new Date('2026-06-01T00:00:00Z'));
+        const pinnedPost = posts.find(p => p.slug === 'pinned');
+        const unpinnedPost = posts.find(p => p.slug === 'unpinned');
+
+        expect(pinnedPost?.pinned).toBe(true);
+        expect(unpinnedPost?.pinned).toBe(false);
+      } finally {
+        existsSpy.mockRestore();
+        readdirSpy.mockRestore();
+        readSpy.mockRestore();
+        statSpy.mockRestore();
+      }
+    });
   });
 
   describe('loadAndParsePages', () => {
@@ -813,6 +844,17 @@ describe('Modular Sub-pipelines', () => {
       expect(tags['gis'].posts).toContain('p2');
       expect(tags['finnish'].posts).toContain('p2');
       expect(tags['docs'].pages).toContain('g1');
+    });
+
+    it('should order pinned posts before non-pinned posts in the tag index', () => {
+      const mockPosts: any[] = [
+        { title: 'Newer Unpinned', slug: 'newer-unpinned', date: '2026-05-10', tags: ['ryhti'], pinned: false },
+        { title: 'Older Pinned', slug: 'older-pinned', date: '2026-01-01', tags: ['ryhti'], pinned: true },
+      ];
+      const mockPages: any[] = [];
+
+      const tags = generateTagIndex(mockPosts, mockPages, new Date('2026-06-01T00:00:00Z'));
+      expect(tags['ryhti'].posts).toEqual(['older-pinned', 'newer-unpinned']);
     });
   });
 

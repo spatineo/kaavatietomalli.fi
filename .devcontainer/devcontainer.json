@@ -19,6 +19,8 @@
       "extensions": [
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
+        "google.google-antigravity",
+        "ms-vscode.vscode-typescript-next",
         "firsttris.vscode-jest-runner",
         "editorconfig.editorconfig"
       ]

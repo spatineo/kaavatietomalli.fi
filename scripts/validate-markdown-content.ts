@@ -108,6 +108,12 @@ if (fs.existsSync(postsDir)) {
       }
     }
 
+    // Pinned validation (optional)
+    if (data.pinned !== undefined) {
+      const isBool = typeof data.pinned === 'boolean' || data.pinned === 'true' || data.pinned === 'false';
+      assert(isBool, 'Metadata "pinned" must be a boolean (true/false)', file);
+    }
+
     // Content body validation
     assert(typeof content === 'string', 'Content body must be a string', file);
   }
@@ -160,6 +166,7 @@ if (fs.existsSync(pagesDir)) {
         }
       }
     }
+
     // Content body validation
     assert(typeof content === 'string', 'Content body must be a string', file);
   }

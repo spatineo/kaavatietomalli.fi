@@ -10,7 +10,7 @@ import { getFilesRecursive, escapeXml, validateMarkdownVideoBlocks } from './con
 import { LocalFileDataModelAccess } from '../src/lib/local-data-model-access.js';
 import { convertDataModelDiagramsToMermaid } from '../src/lib/data-model-diagram-generator.js';
 import { parseModelId } from '../src/lib/data-model-utils.js';
-import { PostData, PageData, AuthorData, PostMetadata } from '@/src/lib/blog.js';
+import { PostData, PageData, AuthorData, PostMetadata, sortPostsWithPinned } from '@/src/lib/blog.js';
 import { parseInteractiveImageBlock } from '../src/lib/interactive-image-parser.js';
 import { Translations } from '@/src/i18n/types.js';
 import sharp from 'sharp';
@@ -124,6 +124,7 @@ export function loadAndParsePosts(postsDir: string, now: Date = new Date()): Pos
       aiAssisted: data.aiAssisted === true || data.aiAssisted === 'true',
       aiGenerated: data.aiGenerated === true || data.aiGenerated === 'true',
       placeholder: data.placeholder === true || data.placeholder === 'true',
+      pinned: data.pinned === true || data.pinned === 'true',
     } as PostData;
   });
 
@@ -195,10 +196,10 @@ export function loadAndParseAuthors(authorsDir: string): AuthorData[] {
   return allAuthors.filter(author => !author.draft);
 }
 
-export function generateTagIndex(posts: PostData[], pages: PageData[]): Record<string, { posts: string[], pages: string[] }> {
+export function generateTagIndex(posts: PostData[], pages: PageData[], now: Date = new Date()): Record<string, { posts: string[], pages: string[] }> {
   const tagIndex: Record<string, { posts: string[], pages: string[] }> = {};
 
-  posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).forEach(post => {
+  sortPostsWithPinned(posts, now).forEach(post => {
     (post.tags || []).forEach((tag: string) => {
       const normalizedTag = tag.toLowerCase().trim();
       if (!tagIndex[normalizedTag]) tagIndex[normalizedTag] = { posts: [], pages: [] };
@@ -986,7 +987,7 @@ export async function generateAssets() {
   const IMAGES_OUT_DIR = path.join(PUBLIC_DIR, 'images');
   ensureOutputDirectories(CONTENT_OUT_DIR, IMAGES_OUT_DIR);
 
-  const tagIndex = generateTagIndex(posts, pages);
+  const tagIndex = generateTagIndex(posts, pages, now);
   writeMetadataIndexes(posts, pages, CONTENT_OUT_DIR, tagIndex);
 
   copyContentConfig(CONTENT_DIR, CONTENT_OUT_DIR);

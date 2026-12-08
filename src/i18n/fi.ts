@@ -104,6 +104,7 @@ export const fi: Translations = {
     aiAssisted: 'Sisällön tuottamisessa on hyödynnetty tekoälytyökaluja',
     aiGenerated: 'Sisältö on luotu tekoälyn avulla ilman ihmisen tekemää tarkistusta',
     upcoming: 'Tulossa pian',
+    pinned: 'Kiinnitetty',
   },
   page: {
     tableOfContents: 'Sisällysluettelo',
