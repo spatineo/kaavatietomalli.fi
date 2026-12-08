@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Timeline } from './Timeline';
 import { PageView } from './PageView';
 import { ContentFooter } from './ContentFooter';
-import { PostMetadata, PageData } from '../lib/blog';
+import { PostMetadata, PageData, sortPostsWithPinned } from '../lib/blog';
 import { getTranslations, Language } from '../i18n';
 import { CONFIG } from '../config';
 import { CoverImage } from './CoverImage';
@@ -35,10 +35,11 @@ export function TagView({
   onHome,
 }: TagViewProps) {
   const t = getTranslations(CONFIG.language as Language);
+  const sortedTagPosts = useMemo(() => sortPostsWithPinned(tagPosts), [tagPosts]);
 
   // Set up local infinite scroll observer
   useEffect(() => {
-    if (!isDataReady || visibleTagCount >= tagPosts.length) return;
+    if (!isDataReady || visibleTagCount >= sortedTagPosts.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -55,7 +56,7 @@ export function TagView({
     }
 
     return () => observer.disconnect();
-  }, [isDataReady, tagPosts.length, visibleTagCount, onLoadMore]);
+  }, [isDataReady, sortedTagPosts.length, visibleTagCount, onLoadMore]);
 
   if (!isDataReady) {
     return (
@@ -128,7 +129,7 @@ export function TagView({
           </div>
         )}
 
-        {tagPosts.length > 0 && (
+        {sortedTagPosts.length > 0 && (
           <div className="flex items-center gap-6 mb-12">
             <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-slate-500">
               {t.blog.relatedArticles}
@@ -138,9 +139,9 @@ export function TagView({
         )}
       </div>
 
-      {tagPosts.length > 0 && (
+      {sortedTagPosts.length > 0 && (
         <Timeline
-          posts={tagPosts.slice(0, visibleTagCount)}
+          posts={sortedTagPosts.slice(0, visibleTagCount)}
           onSelectPost={(slug) => {
             navigate({ type: 'post', slug });
           }}
@@ -150,7 +151,7 @@ export function TagView({
         />
       )}
 
-      {tagPosts.length > 0 && visibleTagCount < tagPosts.length && (
+      {sortedTagPosts.length > 0 && visibleTagCount < sortedTagPosts.length && (
         <div
           id="infinite-scroll-trigger-tag"
           className="min-h-32 flex flex-col items-center justify-center mt-20 gap-8"

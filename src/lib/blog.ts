@@ -24,6 +24,28 @@ export interface PostMetadata {
   aiAssisted?: boolean;
   aiGenerated?: boolean;
   placeholder?: boolean;
+  pinned?: boolean;
+}
+
+export function isPostPublished(post: PostMetadata, now: Date = new Date()): boolean {
+  if (post.draft) return false;
+  if (!post.title || (!post.date && !post.dateLabel)) return false;
+  if (post.publishDate && new Date(post.publishDate) > now) return false;
+  return true;
+}
+
+export function isPostPinned(post: PostMetadata, now: Date = new Date()): boolean {
+  return !!post.pinned && isPostPublished(post, now);
+}
+
+export function sortPostsWithPinned(posts: PostMetadata[], now: Date = new Date()): PostMetadata[] {
+  return [...posts].sort((a, b) => {
+    const aPinned = isPostPinned(a, now);
+    const bPinned = isPostPinned(b, now);
+    if (aPinned && !bPinned) return -1;
+    if (!aPinned && bPinned) return 1;
+    return new Date(b.date).getTime() - new Date(a.date).getTime();
+  });
 }
 
 export interface PostData extends PostMetadata {
@@ -244,8 +266,8 @@ export async function getPostsByTag(tag: string, offset: number = 0, limit: numb
   const allPosts = await getAllPostMetadata();
   const taggedSlugs = new Set(entry.posts);
 
-  return allPosts
-    .filter(p => taggedSlugs.has(p.slug))
+  const filtered = allPosts.filter(p => taggedSlugs.has(p.slug));
+  return sortPostsWithPinned(filtered)
     .slice(offset, offset + limit);
 }
 

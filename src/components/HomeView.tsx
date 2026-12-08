@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Timeline } from './Timeline';
 import { HistoryHero } from './HistoryHero';
-import { PostMetadata, AuthorData, getContentConfig, ThemeItem } from '../lib/blog';
+import { PostMetadata, AuthorData, getContentConfig, ThemeItem, sortPostsWithPinned } from '../lib/blog';
 import { CONFIG } from '../config';
 import { resolveImageUrl } from '../lib/utils';
 import { getTranslations, Language } from '../i18n';
@@ -50,9 +50,10 @@ export function HomeView({
   const historyPosts = useMemo(() => posts.filter(p => p.category === 'history'), [posts]);
 
   const allJournalPosts = useMemo(() => {
-    return posts
+    const journalPosts = posts
       .filter(p => p.category === 'journal')
       .filter(p => !selectedThemeTag || p.tags.includes(selectedThemeTag));
+    return sortPostsWithPinned(journalPosts);
   }, [posts, selectedThemeTag]);
 
   const visibleJournalPosts = useMemo(() => {

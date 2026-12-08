@@ -110,4 +110,43 @@ describe('TagView Component', () => {
     expect(screen.getByText('yleiskaava')).toBeDefined();
     expect(screen.queryByRole('img')).toBeNull();
   });
+
+  it('renders pinned posts before non-pinned posts in the timeline', () => {
+    const posts: PostMetadata[] = [
+      {
+        slug: 'newer-unpinned',
+        title: 'Uudempi normaali artikkeli',
+        date: '2026-05-10',
+        author: 'Kirjoittaja',
+        excerpt: 'Tiivistelmä 1',
+        tags: ['spatineo'],
+      },
+      {
+        slug: 'older-pinned',
+        title: 'Vanhempi kiinnitetty artikkeli',
+        date: '2026-01-01',
+        author: 'Kirjoittaja',
+        excerpt: 'Tiivistelmä 2',
+        tags: ['spatineo'],
+        pinned: true,
+      },
+    ];
+
+    render(
+      <TagView
+        tagSlug="spatineo"
+        isDataReady={true}
+        tagPage={null}
+        tagPosts={posts}
+        visibleTagCount={10}
+        onLoadMore={vi.fn()}
+        navigate={vi.fn()}
+        onHome={vi.fn()}
+      />
+    );
+
+    const pinnedHeading = screen.getByRole('heading', { name: 'Vanhempi kiinnitetty artikkeli' });
+    const normalHeading = screen.getByRole('heading', { name: 'Uudempi normaali artikkeli' });
+    expect(pinnedHeading.compareDocumentPosition(normalHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

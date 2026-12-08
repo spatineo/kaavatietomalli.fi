@@ -243,6 +243,23 @@ publishDate: "2026-08-01T00:00:00Z"
   - **In-dev previews / Builds**: If `publishDate` is set in the future relative to the client's current date, the article is hidden from search and listings on the live site.
   - **Nightly publishing**: An automated workflow runs every night (see [Automated Nightly Publishing Pipeline](#7-automated-nightly-publishing-pipeline) below) to check if any scheduled post's `publishDate` has passed. When it does, the workflow automatically triggers a fresh deployment, making the post live on the site.
 
+#### C. Pinned Posts
+You can pin important or featured articles to the top of the timeline by adding `pinned: true` to the frontmatter:
+```yaml
+---
+title: "Featured Announcement"
+date: "2026-05-01"
+author: "ilkka-rinne"
+excerpt: "This post will be pinned to the top of the journal and tag timeline."
+tags: ["tietomallit"]
+pinned: true
+---
+```
+* **Behavior**:
+  - Pinned non-draft posts whose `publishDate` is not in the future appear before all other posts in the HomeView `Timeline` and `TagView`.
+  - Multiple pinned posts are ordered chronologically (newest first) amongst themselves, followed by unpinned posts.
+  - Pinned posts display a dedicated badge (`Kiinnitetty`) in the timeline.
+
 ---
 
 ### 3. Global Navigation & Theme Mapping

@@ -102,6 +102,7 @@ export interface Translations {
     aiAssisted: string;
     aiGenerated: string;
     upcoming: string;
+    pinned: string;
   };
   page: {
     tableOfContents: string;
