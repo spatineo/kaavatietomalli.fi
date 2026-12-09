@@ -56,21 +56,6 @@
       "type": "menu",
       "subitems": [
         {
-          "label": "Tietomallisparraukset ja koulutukset",
-          "type": "tag",
-          "slug": "sparraus"
-        },
-        {
-          "label": "Markkinaselvitykset ja kilpailutuksen tuki",
-          "type": "tag",
-          "slug": "markkinaselvitys"
-        },
-        {
-          "label": "Kuntajärjestelmien yhteentoimivuus",
-          "type": "tag",
-          "slug": "kuntajarjestelmat"
-        },
-        {
           "label": "Suunnitteluohjelmistot",
           "type": "tag",
           "slug": "ohjelmistot"
