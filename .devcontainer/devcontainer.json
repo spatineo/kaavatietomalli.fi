@@ -1,7 +1,7 @@
 {
   "name": "Kaavatietomalli Workspace",
   "features": {
-    "ghcr.io/devcontainers/features/aws-cli:1": {
+    "ghcr.io/devcontainers/features/aws-cli:1.2.0": {
       "version": "latest" 
     },
     "ghcr.io/devcontainers-extra/features/aws-cdk:2": {
