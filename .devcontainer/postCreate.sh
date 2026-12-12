@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -e
 
+# Ensure node owns the mounted Antigravity config and persistent volume directories
+if [ -d "$HOME/.gemini" ]; then
+  sudo chown -R node:node "$HOME/.gemini"
+fi
+
 npm install && sudo npx playwright install-deps && npx playwright install
 
 # 1. Load local .env if present
