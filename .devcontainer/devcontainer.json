@@ -11,6 +11,12 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.gemini/config,target=/home/node/.gemini/config,type=bind,consistency=cached",
+    "source=antigravity-data-${devcontainerId},target=/home/node/.gemini/antigravity,type=volume",
+    "source=antigravity-ide-data-${devcontainerId},target=/home/node/.gemini/antigravity-ide,type=volume"
+  ],
+  "initializeCommand": "mkdir -p \"${localEnv:HOME}${localEnv:USERPROFILE}/.gemini/config/skills\"",
   "customizations": {
     "vscode": {
       "settings": {
