@@ -77,8 +77,17 @@ export class WebsiteStack extends cdk.Stack {
             return request;
           }
 
-          // 2. Rewrite all HTML/SPA client-side navigation paths to /index.html
-          request.uri = '/index.html';
+          // 2. Normalize URI by removing trailing slashes
+          var cleanUri = uri.replace(/\\/+$/, '');
+
+          // 3. If empty/root, rewrite to /index.html
+          if (!cleanUri) {
+            request.uri = '/index.html';
+            return request;
+          }
+
+          // 4. Rewrite SPA path to corresponding prerendered index.html (e.g. /blog/my-post -> /blog/my-post/index.html)
+          request.uri = cleanUri + '/index.html';
           return request;
         }
       `),
