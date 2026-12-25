@@ -151,6 +151,15 @@ export function collectRoutes(publicDir: string): RouteMetadata[] {
     canonicalUrl: `${baseUrl}${basePath}/planExplorer`,
   });
 
+  // Support legacy /planExplorer/index path in S3 to prevent 403 on existing bookmarks/links
+  routes.push({
+    path: 'planExplorer/index',
+    title: `${t.planBrowser.title} | Kaavatietomalli.fi`,
+    description: t.planBrowser.description,
+    imageUrl: `${baseUrl}/images/og-image.png`,
+    canonicalUrl: `${baseUrl}${basePath}/planExplorer`,
+  });
+
   // 3. Pages
   if (fs.existsSync(pagesIndexFile)) {
     try {

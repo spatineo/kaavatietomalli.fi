@@ -52,7 +52,8 @@ export function useRouter() {
         return { type: 'validate', slug: secondPart || 'spatialPlan' };
       }
       if (firstPart === 'planExplorer') {
-        return { type: 'planExplorer', slug: secondPart || 'index' };
+        const slug = secondPart && secondPart !== 'index' ? secondPart : null;
+        return { type: 'planExplorer', slug };
       }
 
       // Check if it's not reserved for data-model, validate, or plans
@@ -77,16 +78,41 @@ export function useRouter() {
     if (author) return { type: 'author', slug: author };
     if (tag) return { type: 'tag', slug: tag };
     if (validate) return { type: 'validate', slug: validate };
-    if (planExplorer) return { type: 'planExplorer', slug: planExplorer };
+    if (planExplorer) return { type: 'planExplorer', slug: planExplorer === 'index' ? null : planExplorer };
     return { type: 'home', slug: null };
   }, [pathname, searchString]);
 
-  // Unified popstate listener
+  // Unified popstate listener and initial path normalization
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    // Normalize legacy /planExplorer/index URL in browser address bar to /planExplorer
+    let relativePath = window.location.pathname;
+    if (relativePath.startsWith(CONFIG.basePath)) {
+      relativePath = relativePath.substring(CONFIG.basePath.length);
+    }
+    const clean = relativePath.replace(/^\/+/, '').replace(/\/+$/, '');
+    if (clean === 'planExplorer/index') {
+      const base = CONFIG.basePath.endsWith('/') ? CONFIG.basePath : `${CONFIG.basePath}/`;
+      const normalizedPath = `${base}planExplorer${window.location.search}`;
+      window.history.replaceState(null, '', normalizedPath);
+      setPathname(`${base}planExplorer`);
+    }
+
     const handlePopState = () => {
-      setPathname(window.location.pathname);
+      let rel = window.location.pathname;
+      if (rel.startsWith(CONFIG.basePath)) {
+        rel = rel.substring(CONFIG.basePath.length);
+      }
+      const cleanRel = rel.replace(/^\/+/, '').replace(/\/+$/, '');
+      if (cleanRel === 'planExplorer/index') {
+        const base = CONFIG.basePath.endsWith('/') ? CONFIG.basePath : `${CONFIG.basePath}/`;
+        const normalizedPath = `${base}planExplorer${window.location.search}`;
+        window.history.replaceState(null, '', normalizedPath);
+        setPathname(`${base}planExplorer`);
+      } else {
+        setPathname(window.location.pathname);
+      }
       setSearchString(window.location.search);
     };
 
@@ -98,23 +124,25 @@ export function useRouter() {
     if (typeof window === 'undefined') return;
 
     let pathPart = '';
-    if (view.type !== 'home' && view.slug) {
-      if (view.type === 'page') {
+    if (view.type !== 'home') {
+      if (view.type === 'page' && view.slug) {
         pathPart = `${encodeURIComponent(view.slug)}`;
-      } else if (view.type === 'post') {
+      } else if (view.type === 'post' && view.slug) {
         pathPart = `blog/${encodeURIComponent(view.slug)}`;
-      } else if (view.type === 'author') {
+      } else if (view.type === 'author' && view.slug) {
         pathPart = `author/${encodeURIComponent(view.slug)}`;
-      } else if (view.type === 'tag') {
+      } else if (view.type === 'tag' && view.slug) {
         pathPart = `tag/${encodeURIComponent(view.slug)}`;
-      } else if (view.type === 'model') {
+      } else if (view.type === 'model' && view.slug) {
         pathPart = `data-model/${encodeURIComponent(view.slug)}`;
       } else if (view.type === 'validate') {
-        pathPart = `validate/${encodeURIComponent(view.slug || 'spatialPlan')}`;
+        pathPart = view.slug ? `validate/${encodeURIComponent(view.slug)}` : 'validate';
       } else if (view.type === 'planExplorer') {
-        pathPart = `planExplorer/${encodeURIComponent(view.slug || 'index')}`;
-      } else {
+        pathPart = view.slug && view.slug !== 'index' ? `planExplorer/${encodeURIComponent(view.slug)}` : 'planExplorer';
+      } else if (view.slug) {
         pathPart = `${view.type}/${encodeURIComponent(view.slug)}`;
+      } else {
+        pathPart = `${view.type}`;
       }
     }
 

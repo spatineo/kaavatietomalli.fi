@@ -198,7 +198,7 @@ Tietoja julkaistaan sekä OGC WMS-standadrin mukaisina rasterikarttarajapintoina
 Vuoden 2026 lopulla rajapintojen kautta on saatavilla kaavaindeksitietoa, eli voimassa olevien asema- ja yleiskaavojen aluerajauksia ja niihin liittyviä PDF-dokumentteja, kuten kaavakarttoja ja -selostuksia. Myöhemmin tarjolle on tulossa myös kaavakohteiden ja -määräysten tietoja. Ryhti-järjestelmään toistaiseksi viedyt kaavatiedot ovat lähes yksinomaan niin sanottua VOOKA-aineistoa, eli voimassa olevien kaavojen digitoituja rajoja ja skannattuja dokumentteja. VOOKA-kaavat eivät sisällä kaavojen rakenteisia osia tietomallimuodossa. Alun perin tietomallimuodossa laadittuja kaavoja Ryhti-järjestelmään on saatu toimitettua syyskuuhun 2026 mennessä vain muutamia. Yleiskuva Ryhti-järjestelmään toimitettujen kaavatietojen kattavuudesta on saatavilla Syken ajantasaisesta [Kaava-aineisto Rakennetun ympäristön tietojärjestelmässä](https://ryhti.syke.fi/kaavatilanne) -raporttinäkymästä.
 
 ```call-to-action
-    url: /planExplorer/index
+    url: /planExplorer
     title: Tutki Ryhti-järjestelmän kaavatietoja
     description: Kaavatietomalli.fi-sivuston Kaavaselaimella pääset helposti tarkastelemaan Ryhti-järjestelmän avointen paikkatietorajapintojen kautta tarjolla olevaa kaavatietoa.
     buttonText: Kokeile työkalua
