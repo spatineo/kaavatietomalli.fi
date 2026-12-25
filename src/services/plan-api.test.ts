@@ -104,10 +104,20 @@ describe('plan-api service', () => {
       );
     });
 
+    it('builds digital_origin filter using full codelist URI or codeValue', () => {
+      expect(buildWfsCqlFilter(undefined, undefined, undefined, '01')).toBe(
+        "digital_origin='http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01'"
+      );
+      expect(buildWfsCqlFilter(undefined, undefined, undefined, 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02')).toBe(
+        "digital_origin='http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02'"
+      );
+      expect(buildWfsCqlFilter(undefined, undefined, undefined, 'ALL')).toBeNull();
+    });
+
     it('combines multiple conditions with AND', () => {
-      const filter = buildWfsCqlFilter('91', 'Keskusta', '33');
+      const filter = buildWfsCqlFilter('91', 'Keskusta', '33', '01');
       expect(filter).toBe(
-        'administrative_area_identifiers=\'["091"]\' AND name_fin ILIKE \'%Keskusta%\' AND plan_type=\'http://uri.suomi.fi/codelist/rytj/RY_Kaavalaji/code/33\''
+        'administrative_area_identifiers=\'["091"]\' AND name_fin ILIKE \'%Keskusta%\' AND plan_type=\'http://uri.suomi.fi/codelist/rytj/RY_Kaavalaji/code/33\' AND digital_origin=\'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01\''
       );
     });
   });
@@ -175,6 +185,11 @@ describe('plan-api service', () => {
       expect(url).toContain('AND');
       expect(url).toContain('name_fin+ILIKE');
       expect(url).toContain('plan_type%3D%27http%3A%2F%2Furi.suomi.fi%2Fcodelist%2Frytj%2FRY_Kaavalaji%2Fcode%2F33%27');
+    });
+
+    it('adds digital_origin cql_filter when digitalOrigin parameter is provided', () => {
+      const url = buildWfsUrl('', '', 50, 0, undefined, WFS_TYPE_DETAILED_PLAN, '01');
+      expect(url).toContain('cql_filter=digital_origin%3D%27http%3A%2F%2Furi.suomi.fi%2Fcodelist%2Frytj%2FRY_DigitaalinenAlkupera%2Fcode%2F01%27');
     });
   });
 

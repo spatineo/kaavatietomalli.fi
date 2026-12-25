@@ -376,6 +376,8 @@ export const fi: Translations = {
     downloadGeoJson: 'Lataa GeoJSON',
     countUnit: 'kpl',
     detailedPlanLayer: 'Asemakaavat',
-    masterPlanLayer: 'Yleiskaavat'
+    masterPlanLayer: 'Yleiskaavat',
+    digitalOrigin: 'Digitaalinen alkuperä',
+    allDigitalOrigins: 'Kaikki digitaaliset alkuperät'
   },
 };

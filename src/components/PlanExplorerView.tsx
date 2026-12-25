@@ -160,23 +160,26 @@ export const DEFAULT_KAAVALAJI_OPTIONS: KaavalajiCodeOption[] = [
   { uri: 'http://uri.suomi.fi/codelist/rytj/RY_Kaavalaji/code/39', codeValue: '39', name: 'Asemakaava (ohjeellinen tonttijako)', broaderCode: '3' }
 ];
 
-export const DEFAULT_DIGITAL_ORIGIN_MAP: Record<string, string> = {
-  '01': 'Tietomallin mukaan laadittu',
-  '02': 'Kokonaan digitoitu',
-  '03': 'Osittain digitoitu',
-  '04': 'Rajaus digitoitu',
-  '0401': 'Rajaus useamman kunnan alueella',
-  'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01': 'Tietomallin mukaan laadittu',
-  'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02': 'Kokonaan digitoitu',
-  'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/03': 'Osittain digitoitu',
-  'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/04': 'Rajaus digitoitu',
-  'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/0401': 'Rajaus useamman kunnan alueella',
-  'https://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01': 'Tietomallin mukaan laadittu',
-  'https://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02': 'Kokonaan digitoitu',
-  'https://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/03': 'Osittain digitoitu',
-  'https://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/04': 'Rajaus digitoitu',
-  'https://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/0401': 'Rajaus useamman kunnan alueella'
-};
+export interface DigitalOriginCodeOption {
+  uri: string;
+  codeValue: string;
+  name: string;
+}
+
+export const DEFAULT_DIGITAL_ORIGIN_OPTIONS: DigitalOriginCodeOption[] = [
+  { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01', codeValue: '01', name: 'Tietomallin mukaan laadittu' },
+  { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02', codeValue: '02', name: 'Kokonaan digitoitu' },
+  { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/03', codeValue: '03', name: 'Osittain digitoitu' },
+  { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/04', codeValue: '04', name: 'Rajaus digitoitu' },
+  { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/0401', codeValue: '0401', name: 'Rajaus useamman kunnan alueella' }
+];
+
+export const DEFAULT_DIGITAL_ORIGIN_MAP: Record<string, string> = DEFAULT_DIGITAL_ORIGIN_OPTIONS.reduce((acc, opt) => {
+  acc[opt.codeValue] = opt.name;
+  acc[opt.uri] = opt.name;
+  acc[opt.uri.replace(/^http:/, 'https:')] = opt.name;
+  return acc;
+}, {} as Record<string, string>);
 
 export function getDigitalOriginName(
   digitalOrigin?: string | null,
@@ -305,7 +308,9 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
   const [selectedPlanType, setSelectedPlanType] = useState<string>('ALL');
+  const [selectedDigitalOrigin, setSelectedDigitalOrigin] = useState<string>('ALL');
   const [kaavalajiOptions, setKaavalajiOptions] = useState<KaavalajiCodeOption[]>(DEFAULT_KAAVALAJI_OPTIONS);
+  const [digitalOriginOptions, setDigitalOriginOptions] = useState<DigitalOriginCodeOption[]>(DEFAULT_DIGITAL_ORIGIN_OPTIONS);
   const [digitalOriginMap, setDigitalOriginMap] = useState<Record<string, string>>(DEFAULT_DIGITAL_ORIGIN_MAP);
 
   // Map BBOX filtering states
@@ -366,8 +371,8 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
   // Derive WFS query parameters
   const { typeA, typeB } = useMemo(() => getWfsTypesForPlanType(selectedPlanType), [selectedPlanType]);
   const cqlFilter = useMemo(
-    () => buildWfsCqlFilter(selectedMunicipalityCode, debouncedSearchQuery, selectedPlanType),
-    [selectedMunicipalityCode, debouncedSearchQuery, selectedPlanType]
+    () => buildWfsCqlFilter(selectedMunicipalityCode, debouncedSearchQuery, selectedPlanType, selectedDigitalOrigin),
+    [selectedMunicipalityCode, debouncedSearchQuery, selectedPlanType, selectedDigitalOrigin]
   );
 
   const {
@@ -429,6 +434,7 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
         if (ignore) return;
         if (data && Array.isArray(data.codes)) {
           const map: Record<string, string> = { ...DEFAULT_DIGITAL_ORIGIN_MAP };
+          const options: DigitalOriginCodeOption[] = [];
           data.codes.forEach((item: any) => {
             const fiName = item.names?.fi || item.name?.fi || item.names?.en || item.name?.en || item.names?.sv || item.name?.sv;
             if (fiName) {
@@ -439,9 +445,17 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
                 map[item.uri] = fiName;
                 map[item.uri.replace(/^http:/, 'https:')] = fiName;
               }
+              options.push({
+                uri: item.uri || `http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/${item.codeValue}`,
+                codeValue: String(item.codeValue),
+                name: fiName
+              });
             }
           });
           setDigitalOriginMap(map);
+          if (options.length > 0) {
+            setDigitalOriginOptions(options);
+          }
         }
       })
       .catch(err => {
@@ -487,7 +501,7 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
 
   useEffect(() => {
     selectedPlanIdRef.current = selectedPlanId;
-    getTracker().trackToolEvent('planExplorerView', 'select_plan', selectedPlanId);
+    getTracker().trackToolEvent('planExplorerView', 'select_plan', selectedPlanId ?? undefined);
   }, [selectedPlanId]);
 
   const prevPlanIdForLayerRef = useRef<string | null>(null);
@@ -1248,12 +1262,13 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
                     <Layers className="w-3.5 h-3.5 text-amber-400" />
                     <span>{strings.planType}</span>
                   </label>
-                  {(searchQuery || selectedMunicipalityCode || selectedPlanType !== 'ALL' || useMapBounds) && (
+                  {(searchQuery || selectedMunicipalityCode || selectedPlanType !== 'ALL' || selectedDigitalOrigin !== 'ALL' || useMapBounds) && (
                     <button
                       onClick={() => {
                         setSearchQuery('');
                         setSelectedMunicipalityCode('');
                         setSelectedPlanType('ALL');
+                        setSelectedDigitalOrigin('ALL');
                         setUseMapBounds(false);
                         setUseInitialPlans(false);
                       }}
@@ -1280,8 +1295,33 @@ export function PlanExplorerView({ onBack, initialPlans, initialMunicipalities }
                     </option>
                   ))}
                 </select>
+              </div>
 
-                {/* 4. Map Bounds BBOX Filter Checkbox */}
+              {/* 4. Digital Origin Dropdown */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{strings.digitalOrigin}</span>
+                </label>
+                <select
+                  value={selectedDigitalOrigin}
+                  onChange={e => {
+                    setSelectedDigitalOrigin(e.target.value);
+                    setUseInitialPlans(false);
+                  }}
+                  className="bg-white/5 border border-white/10 text-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#FFAF00] transition-colors custom-scrollbar font-medium"
+                >
+                  <option value="ALL" className="bg-[#0D0D11] text-slate-300">
+                    {strings.allDigitalOrigins}
+                  </option>
+                  {digitalOriginOptions.map(opt => (
+                    <option key={opt.uri} value={opt.codeValue || opt.uri} className="bg-[#0D0D11] text-slate-200">
+                      {opt.name}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Map Bounds BBOX Filter Checkbox */}
                 <div className="pt-1">
                   <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-300 hover:text-white transition-colors select-none">
                     <input
