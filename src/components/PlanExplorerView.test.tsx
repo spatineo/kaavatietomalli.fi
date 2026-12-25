@@ -136,6 +136,17 @@ const mockFetchHandler = (url: string) => {
         { uri: 'http://uri.suomi.fi/codelist/rytj/RY_Kaavalaji/code/39', codeValue: '39', hierarchyLevel: 2, broaderCode: '3', status: 'SUPERSEDED', names: { fi: 'Asemakaava (ohjeellinen tonttijako)' } }
       ]
     };
+  } else if (url.includes('RY_DigitaalinenAlkupera.json')) {
+    data = {
+      technicalName: 'RY_DigitaalinenAlkupera',
+      codes: [
+        { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/01', codeValue: '01', name: { fi: 'Tietomallin mukaan laadittu' } },
+        { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/02', codeValue: '02', name: { fi: 'Kokonaan digitoitu' } },
+        { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/03', codeValue: '03', name: { fi: 'Osittain digitoitu' } },
+        { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/04', codeValue: '04', name: { fi: 'Rajaus digitoitu' } },
+        { uri: 'http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/0401', codeValue: '0401', name: { fi: 'Rajaus useamman kunnan alueella' } }
+      ]
+    };
   } else if (url.includes('pub_valid_lm_plan_ix_gs')) {
     data = {
       type: 'FeatureCollection',
@@ -760,6 +771,32 @@ describe('PlanExplorerView Component', () => {
       // Master plan layer automatically turned back on (bg-purple-500/20)
       const updatedMasterToggle = screen.getAllByRole('button').find(b => b.textContent?.includes(`${strings.masterPlanLayer} (1)`))!;
       expect(updatedMasterToggle.className).toContain('bg-purple-500/20');
+    });
+
+    it('renders digital origin dropdown and triggers WFS filter query on selection', async () => {
+      render(
+        <PlanExplorerView
+          initialPlans={[mockPlanFeature]}
+          initialMunicipalities={[mockMunicipalityFeature]}
+        />
+      );
+      await flushPromises();
+
+      // Find the digital origin select by label
+      const digitalOriginSelect = screen.getByDisplayValue(strings.allDigitalOrigins);
+      expect(digitalOriginSelect).toBeTruthy();
+
+      // Change selection to code '01'
+      fireEvent.change(digitalOriginSelect, { target: { value: '01' } });
+      await flushPromises();
+
+      // Verify that fetch was called with digital_origin filter in cql_filter
+      await waitFor(() => {
+        const fetchMock = vi.mocked(global.fetch);
+        const calls = fetchMock.mock.calls.map(c => String(c[0]));
+        const wfsCalls = calls.filter(url => url.includes('digital_origin'));
+        expect(wfsCalls.length).toBeGreaterThan(0);
+      });
     });
   });
 });

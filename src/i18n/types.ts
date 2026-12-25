@@ -375,5 +375,7 @@ export interface Translations {
     countUnit: string;
     detailedPlanLayer: string;
     masterPlanLayer: string;
+    digitalOrigin: string;
+    allDigitalOrigins: string;
   };
 }

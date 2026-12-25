@@ -139,7 +139,8 @@ export function getWfsTypesForPlanType(planType?: string | null): WfsTypesSelect
 export function buildWfsCqlFilter(
   municipalityCode?: string,
   searchQuery?: string,
-  planType?: string
+  planType?: string,
+  digitalOrigin?: string
 ): string | null {
   const conditions: string[] = [];
 
@@ -164,6 +165,15 @@ export function buildWfsCqlFilter(
     conditions.push(`plan_type='${escapedType}'`);
   }
 
+  const originStr = (digitalOrigin || '').trim();
+  if (originStr && originStr !== 'ALL') {
+    const fullOriginUri = originStr.startsWith('http')
+      ? originStr
+      : `http://uri.suomi.fi/codelist/rytj/RY_DigitaalinenAlkupera/code/${originStr}`;
+    const escapedOrigin = fullOriginUri.replace(/'/g, "''");
+    conditions.push(`digital_origin='${escapedOrigin}'`);
+  }
+
   return conditions.length > 0 ? conditions.join(' AND ') : null;
 }
 
@@ -176,7 +186,8 @@ export function buildWfsUrl(
   count = 50,
   startIndex = 0,
   planType?: string,
-  typeName = WFS_TYPE_DETAILED_PLAN
+  typeName = WFS_TYPE_DETAILED_PLAN,
+  digitalOrigin?: string
 ): string {
   const params = new URLSearchParams({
     service: 'WFS',
@@ -193,7 +204,7 @@ export function buildWfsUrl(
     params.set('startIndex', String(startIndex));
   }
 
-  const cql = buildWfsCqlFilter(municipalityCode, searchQuery, planType);
+  const cql = buildWfsCqlFilter(municipalityCode, searchQuery, planType, digitalOrigin);
   if (cql) {
     params.set('cql_filter', cql);
   }
