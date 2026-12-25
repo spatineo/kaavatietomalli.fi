@@ -17,3 +17,7 @@ declare module 'mermaid/dist/mermaid.core.mjs' {
   import mermaid from 'mermaid';
   export default mermaid;
 }
+
+declare module 'react-dom' {
+  export function createPortal(children: any, container: Element | DocumentFragment, key?: null | string): any;
+}
