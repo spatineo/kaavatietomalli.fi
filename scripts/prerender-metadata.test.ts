@@ -119,6 +119,7 @@ describe('prerender-metadata', () => {
       expect(paths).toContain('');
       expect(paths).toContain('validate');
       expect(paths).toContain('planExplorer');
+      expect(paths).toContain('planExplorer/index');
       expect(paths).toContain('blog/esimerkki-postaus');
       expect(paths).toContain('tietoa');
     });

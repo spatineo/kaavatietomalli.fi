@@ -86,6 +86,12 @@ export class WebsiteStack extends cdk.Stack {
             return request;
           }
 
+          // 3b. Normalize /planExplorer/index to /planExplorer/index.html (prevents 403 on legacy /planExplorer/index links)
+          if (cleanUri === '/planExplorer/index') {
+            request.uri = '/planExplorer/index.html';
+            return request;
+          }
+
           // 4. Rewrite SPA path to corresponding prerendered index.html (e.g. /blog/my-post -> /blog/my-post/index.html)
           request.uri = cleanUri + '/index.html';
           return request;

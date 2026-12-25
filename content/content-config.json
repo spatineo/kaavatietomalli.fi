@@ -46,8 +46,7 @@
         },
         {
           "label": "Kaavaselain",
-          "type": "planExplorer",
-          "slug": "index"
+          "type": "planExplorer"
         }
       ]
     },

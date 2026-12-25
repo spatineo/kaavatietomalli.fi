@@ -17,6 +17,7 @@ describe('useRouter hook', () => {
     });
     vi.stubGlobal('history', {
       pushState: vi.fn(),
+      replaceState: vi.fn(),
     });
   });
 
@@ -56,6 +57,46 @@ describe('useRouter hook', () => {
     // Verify it updates activeView accordingly and generates a correct pathname URL
     expect(result.current.activeView).toEqual({ type: 'page', slug: ' Tietomalli' });
     expect(window.history.pushState).toHaveBeenCalled();
+  });
+
+  it('determines activeView for /planExplorer as planExplorer with null slug', () => {
+    vi.stubGlobal('location', {
+      search: '',
+      pathname: '/planExplorer',
+    });
+
+    const { result } = renderHook(() => useRouter());
+    expect(result.current.activeView).toEqual({ type: 'planExplorer', slug: null });
+  });
+
+  it('normalizes legacy /planExplorer/index pathname to /planExplorer via replaceState', () => {
+    vi.stubGlobal('location', {
+      search: '',
+      pathname: '/planExplorer/index',
+    });
+
+    const { result } = renderHook(() => useRouter());
+    expect(result.current.activeView).toEqual({ type: 'planExplorer', slug: null });
+    expect(window.history.replaceState).toHaveBeenCalledWith(null, '', '/planExplorer');
+  });
+
+  it('navigates to planExplorer generating /planExplorer pathname without index subpath', () => {
+    const { result } = renderHook(() => useRouter());
+
+    act(() => {
+      result.current.navigate({ type: 'planExplorer', slug: null });
+    });
+
+    expect(result.current.activeView).toEqual({ type: 'planExplorer', slug: null });
+    expect(window.history.pushState).toHaveBeenCalledWith(null, '', '/planExplorer');
+
+    // Also verify when slug is explicitly passed as 'index'
+    act(() => {
+      result.current.navigate({ type: 'planExplorer', slug: 'index' });
+    });
+
+    expect(result.current.activeView).toEqual({ type: 'planExplorer', slug: null });
+    expect(window.history.pushState).toHaveBeenCalledWith(null, '', '/planExplorer');
   });
 
   it('handles popstate triggers dynamically with path-based structure', () => {
